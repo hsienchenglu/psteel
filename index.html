@@ -67,10 +67,9 @@ svg.sk { width:100%; max-width:460px; height:auto; background:#fff; border:1px s
 </head>
 <body>
 <div id="top">
-  <span class="brand" title="psteel 管支撐鋼構分析（研究用）"><span class="row" data-ic="管支撐鋼構分析">psteel <span class="web">網頁版</span></span><span class="ver">版本 2026-12-21 11:10</span></span>
+  <span class="brand" title="psteel 管支撐鋼構分析（研究用）"><span class="row" data-ic="管支撐鋼構分析">psteel <span class="web">網頁版</span></span><span class="ver">版本 2026-12-21 11:21</span></span>
   <button class="tbi" data-ic="開反力檔" onclick="document.getElementById('fRx').click()">開反力檔</button>
   <input type="file" id="fRx" accept=".json" style="display:none">
-  <select id="sample"><option value="">範例…</option></select>
   <button class="tbi" data-ic="開模型" onclick="document.getElementById('fModel').click()">開模型</button>
   <input type="file" id="fModel" accept=".json" style="display:none">
   <button class="tbi" data-ic="存模型" onclick="saveModel()">存模型</button>
@@ -78,6 +77,7 @@ svg.sk { width:100%; max-width:460px; height:auto; background:#fff; border:1px s
   <button class="tbi" data-ic="列印報表" onclick="printReport()">列印報表</button>
   <button class="tbi" data-ic="下載報表" onclick="downloadReport()">下載報表</button>
   <button class="tbi" data-ic="說明" onclick="showHelp()">說明</button>
+  <select id="sample"><option value="">範例…</option></select>
   <span id="status">正在載入計算程式（第一次要下載約 15 MB）…</span>
 </div>
 <div id="main">
