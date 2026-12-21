@@ -9,7 +9,15 @@
 * { box-sizing: border-box; }
 body { margin:0; font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; font-size:15px; color:#000; background:var(--bg); }
 #top { display:flex; align-items:center; gap:10px; padding:8px 12px; background:#fff; border-bottom:1px solid var(--line); flex-wrap:wrap; position:sticky; top:0; z-index:5; }
-#top .brand { font-weight:bold; font-size:20px; color:var(--navy); margin-right:8px; }
+#top .brand { font-weight:bold; font-size:20px; color:var(--navy); margin-right:8px; display:inline-flex; align-items:center; gap:6px; }
+#top .brand .ic { width:40px; height:40px; }
+button.tbi { display:inline-flex; flex-direction:column; align-items:center; gap:2px; padding:4px 8px; min-width:68px; border-color:#cfd8e3; border-radius:8px; color:#183956; font-weight:bold; font-size:13px; }
+button.tbi .ic { width:28px; height:28px; }
+button.tbi:hover:not(:disabled) { background:#eef4fa; }
+button.tbi.run { background:#d9f5e8; border-color:#9fd8bd; }
+button.tbi:disabled { opacity:.45; cursor:default; }
+#status { display:inline-flex; align-items:center; gap:4px; }
+#status .ic { width:22px; height:22px; }
 #top .brand small { font-weight:normal; font-size:13px; color:#333; margin-left:6px; }
 button { font:inherit; padding:5px 12px; border:1px solid #8aa; border-radius:4px; background:#fff; cursor:pointer; white-space:nowrap; }
 button:hover { background:#eef6f8; }
@@ -56,17 +64,17 @@ svg.sk { width:100%; max-width:460px; height:auto; background:#fff; border:1px s
 </head>
 <body>
 <div id="top">
-  <span class="brand">psteel<small>管支撐鋼構分析（研究用）</small></span>
-  <button onclick="document.getElementById('fRx').click()">開反力檔</button>
+  <span class="brand" data-ic="管支撐鋼構分析">psteel<small>管支撐鋼構分析（研究用）</small></span>
+  <button class="tbi" data-ic="開反力檔" onclick="document.getElementById('fRx').click()">開反力檔</button>
   <input type="file" id="fRx" accept=".json" style="display:none">
   <select id="sample"><option value="">範例…</option></select>
-  <button onclick="document.getElementById('fModel').click()">開模型</button>
+  <button class="tbi" data-ic="開模型" onclick="document.getElementById('fModel').click()">開模型</button>
   <input type="file" id="fModel" accept=".json" style="display:none">
-  <button onclick="saveModel()">存模型</button>
-  <button class="run" id="btnRun" onclick="runAnalysis()" disabled>▶ 執行分析</button>
-  <button onclick="printReport()">列印報表</button>
-  <button onclick="downloadReport()">下載報表</button>
-  <button onclick="showHelp()">說明</button>
+  <button class="tbi" data-ic="存模型" onclick="saveModel()">存模型</button>
+  <button class="tbi run" data-ic="執行分析" id="btnRun" onclick="runAnalysis()" disabled>執行分析</button>
+  <button class="tbi" data-ic="列印報表" onclick="printReport()">列印報表</button>
+  <button class="tbi" data-ic="下載報表" onclick="downloadReport()">下載報表</button>
+  <button class="tbi" data-ic="說明" onclick="showHelp()">說明</button>
   <span id="status">正在載入計算程式（第一次要下載約 15 MB）…</span>
 </div>
 <div id="main">
@@ -106,7 +114,7 @@ svg.sk { width:100%; max-width:460px; height:auto; background:#fff; border:1px s
   </div>
   <div>
     <div class="card noprint" id="sumcard" style="display:none"><h3>結果摘要</h3><div id="summary"></div></div>
-    <div id="report"><p class="hint">按「▶ 執行分析」後報表顯示在這裡。</p></div>
+    <div id="report"><p class="hint">按「執行分析」後報表顯示在這裡。</p></div>
   </div>
 </div>
 
@@ -118,7 +126,9 @@ let py = null, CAT = null, RX = null, FRAMES = [], LAST_MD = '', DIRTY = false;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function setStatus(t) { $('status').textContent = t; }
+const ICONS = {"管支撐鋼構分析": "<svg viewBox=\"0 0 32 32\" class=\"ic\" aria-hidden=\"true\"><g stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M3 28H10M22 28H29M6 28V14H26V28M6 23L15 14M26 23L17 14\" fill=\"none\" stroke=\"#20466a\"/><path d=\"M11 9A5 5 0 1 1 21 9A5 5 0 1 1 11 9ZM3 10H9M23 10H29\" fill=\"none\" stroke=\"#00859a\"/><\/g><\/svg>", "開反力檔": "<svg viewBox=\"0 0 32 32\" class=\"ic\" aria-hidden=\"true\"><g stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M3 27V6H11L15 10H17M3 27L7 15H29L25 27Z\" fill=\"none\" stroke=\"#20466a\"/><path d=\"M22 2V12M18 8L22 12L26 8M12 23H21M16.5 23V18M14 20L16.5 17.5L19 20\" fill=\"none\" stroke=\"#00859a\"/><\/g><\/svg>", "開模型": "<svg viewBox=\"0 0 32 32\" class=\"ic\" aria-hidden=\"true\"><g stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M3 27V6H11L15 10H16M3 27L7 17H30L26 27Z\" fill=\"none\" stroke=\"#20466a\"/><path d=\"M18 5L24 2L30 5V12L24 15L18 12ZM18 5L24 8L30 5M24 8V15\" fill=\"none\" stroke=\"#00859a\"/><\/g><\/svg>", "存模型": "<svg viewBox=\"0 0 32 32\" class=\"ic\" aria-hidden=\"true\"><g stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M4 28V4H22L28 10V28ZM10 4V11H21V4\" fill=\"none\" stroke=\"#20466a\"/><path d=\"M10 17L16 14L22 17V23L16 26L10 23ZM10 17L16 20L22 17M16 20V26\" fill=\"none\" stroke=\"#00859a\"/><\/g><\/svg>", "執行分析": "<svg viewBox=\"0 0 32 32\" class=\"ic\" aria-hidden=\"true\"><g stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M3 5V27H29M8 23V19M14 23V15M20 23V18M26 23V13\" fill=\"none\" stroke=\"#20466a\"/><path d=\"M10 3V13L19 8Z\" fill=\"#108454\" stroke=\"#108454\"/><\/g><\/svg>", "列印報表": "<svg viewBox=\"0 0 32 32\" class=\"ic\" aria-hidden=\"true\"><g stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M8 22H3V11H29V22H24M8 11V4H24V11M24 15H25\" fill=\"none\" stroke=\"#20466a\"/><path d=\"M9 19H23V28H9ZM13 23H19\" fill=\"none\" stroke=\"#00859a\"/><\/g><\/svg>", "下載報表": "<svg viewBox=\"0 0 32 32\" class=\"ic\" aria-hidden=\"true\"><g stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M16 28H5V4H19L26 11V14M19 4V11H26M10 21V17M15 21V12\" fill=\"none\" stroke=\"#20466a\"/><path d=\"M25 17V26M20 22L25 27L30 22M20 30H30\" fill=\"none\" stroke=\"#00859a\"/><\/g><\/svg>", "說明": "<svg viewBox=\"0 0 32 32\" class=\"ic\" aria-hidden=\"true\"><g stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M16 3A13 13 0 1 1 15.99 3Z\" fill=\"none\" stroke=\"#20466a\"/><path d=\"M11 12C11 5 23 7 20 14C19 16 16 16 16 19M16 23V23.5\" fill=\"none\" stroke=\"#00859a\"/><\/g><\/svg>", "分析完成": "<svg viewBox=\"0 0 32 32\" class=\"ic\" aria-hidden=\"true\"><g stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M16 3A13 13 0 1 1 15.99 3Z\" fill=\"none\" stroke=\"#20466a\"/><path d=\"M9 16L14 21L24 11\" fill=\"none\" stroke=\"#108454\"/><\/g><\/svg>"};
+for (const el of document.querySelectorAll('[data-ic]')) if (ICONS[el.dataset.ic]) el.insertAdjacentHTML('afterbegin', ICONS[el.dataset.ic]);
+function setStatus(t) { $('status').innerHTML = (t === '分析完成' && ICONS['分析完成'] ? ICONS['分析完成'] : '') + esc(t); }
 
 // ---------- Pyodide
 (async () => {
@@ -419,10 +429,10 @@ function downloadReport() {
 }
 function showHelp() {
   alert('psteel 管支撐鋼構分析（研究用，不是正式設計計算）\n\n' +
-    '1. 在 pstress 按「▶ 執行分析」後按「匯出反力」，下載 *_reactions.json。\n' +
+    '1. 在 pstress 按「執行分析」後按「匯出反力」，下載 *_reactions.json。\n' +
     '2. 這裡按「開反力檔」讀進來（或選範例）。\n' +
     '3. 在支撐節點表按「建框架」，選倒 U 型（門型）或 U 型（吊掛），填跨距、高度、斷面，要不要加隅撐。\n' +
-    '4. 勾要檢核的工況，按「▶ 執行分析」。結果：桿件應力比（AISC 360-16 ASD）、支撐點位移與勁度、柱腳反力。\n' +
+    '4. 勾要檢核的工況，按「執行分析」。結果：桿件應力比（AISC 360-16 ASD）、支撐點位移與勁度、柱腳反力。\n' +
     '5. 「存模型」會把反力一起存進檔案，下次「開模型」就能接著做。\n\n' +
     '鋼構規範部分是【補充】（使用者的規範筆記沒有鋼構設計規範），詳細說明見 psteel 資料夾的「使用說明.md」。');
 }
